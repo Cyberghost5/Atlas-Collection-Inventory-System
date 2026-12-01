@@ -38,8 +38,8 @@ class StockMovementController extends Controller
 
     public function store(Request $request, Product $product)
     {
-        if (!auth()->user()->isAdmin()) {
-            return redirect()->back()->with('error', 'Only Admins have permission to log manual stock movements.');
+        if (!auth()->user()->isStaff()) {
+            return redirect()->back()->with('error', 'You do not have permission to log stock movements.');
         }
 
         $validated = $request->validate([
@@ -47,6 +47,10 @@ class StockMovementController extends Controller
             'quantity' => 'required|integer|min:1',
             'notes'    => 'nullable|string|max:255',
         ]);
+
+        if (!auth()->user()->isAdmin() && $validated['type'] !== 'in') {
+            return redirect()->back()->with('error', 'Staff only have permission to restock products.');
+        }
 
         $type = $validated['type'];
         $qty = $validated['quantity'];

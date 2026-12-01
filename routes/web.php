@@ -86,6 +86,7 @@ Route::middleware(['auth', 'role:super_admin,admin,staff'])->group(function () {
     Route::get('/admin/products/{product}', [ProductController::class, 'show'])->name('products.show');
     Route::get('/admin/products/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');
     Route::put('/admin/products/{product}', [ProductController::class, 'update'])->name('products.update');
+    Route::post('/admin/products/{product}/stock-movement', [StockMovementController::class, 'store'])->name('products.stock-movement.store');
 
     // Categories & Suppliers Read-Only for Staff
     Route::get('/admin/categories', [CategoryController::class, 'index'])->name('categories.index');
@@ -102,8 +103,7 @@ Route::middleware(['auth', 'role:super_admin,admin,staff'])->group(function () {
         Route::get('/admin/transactions/{transaction_number}', [TransactionController::class, 'show'])->name('transactions.show');
         Route::get('/admin/export/transactions', [ExportController::class, 'exportTransactions'])->name('export.transactions');
 
-        // Stock Audit Ledger & Stock Adjustments (Admin Only)
-        Route::post('/admin/products/{product}/stock-movement', [StockMovementController::class, 'store'])->name('products.stock-movement.store');
+        // Stock Audit Ledger (Admin Only)
         Route::get('/admin/stock-movements', [StockMovementController::class, 'index'])->name('stock-movements.index');
 
         // Executive Reports & Visual Analytics (Admin Only)
