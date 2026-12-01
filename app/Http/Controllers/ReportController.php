@@ -20,44 +20,63 @@ class ReportController extends Controller
         }
 
         $timeframe = $request->input('timeframe', 'all_time');
+        $dateInput = trim((string) $request->input('date', ''));
+        $selectedDate = null;
         $now = Carbon::now();
         $startDate = null;
         $endDate = null;
 
-        switch ($timeframe) {
-            case 'today':
-                $startDate = $now->copy()->startOfDay();
-                $endDate = $now->copy()->endOfDay();
-                break;
-            case 'yesterday':
-                $startDate = $now->copy()->subDay()->startOfDay();
-                $endDate = $now->copy()->subDay()->endOfDay();
-                break;
-            case 'last_7_days':
-                $startDate = $now->copy()->subDays(6)->startOfDay();
-                $endDate = $now->copy()->endOfDay();
-                break;
-            case 'last_30_days':
-                $startDate = $now->copy()->subDays(29)->startOfDay();
-                $endDate = $now->copy()->endOfDay();
-                break;
-            case 'this_month':
-                $startDate = $now->copy()->startOfMonth();
-                $endDate = $now->copy()->endOfMonth();
-                break;
-            case 'last_month':
-                $startDate = $now->copy()->subMonth()->startOfMonth();
-                $endDate = $now->copy()->subMonth()->endOfMonth();
-                break;
-            case 'this_year':
-                $startDate = $now->copy()->startOfYear();
-                $endDate = $now->copy()->endOfYear();
-                break;
-            case 'all_time':
-            default:
-                $startDate = null;
-                $endDate = null;
-                break;
+        if ($dateInput !== '') {
+            try {
+                $parsedDate = Carbon::createFromFormat('Y-m-d', $dateInput);
+                if ($parsedDate && $parsedDate->format('Y-m-d') === $dateInput) {
+                    $selectedDate = $dateInput;
+                    $timeframe = 'custom_date';
+                    $startDate = $parsedDate->copy()->startOfDay();
+                    $endDate = $parsedDate->copy()->endOfDay();
+                }
+            } catch (\Throwable $e) {
+                $selectedDate = null;
+            }
+        }
+
+        if (!$selectedDate) {
+            switch ($timeframe) {
+                case 'today':
+                    $startDate = $now->copy()->startOfDay();
+                    $endDate = $now->copy()->endOfDay();
+                    break;
+                case 'yesterday':
+                    $startDate = $now->copy()->subDay()->startOfDay();
+                    $endDate = $now->copy()->subDay()->endOfDay();
+                    break;
+                case 'last_7_days':
+                    $startDate = $now->copy()->subDays(6)->startOfDay();
+                    $endDate = $now->copy()->endOfDay();
+                    break;
+                case 'last_30_days':
+                    $startDate = $now->copy()->subDays(29)->startOfDay();
+                    $endDate = $now->copy()->endOfDay();
+                    break;
+                case 'this_month':
+                    $startDate = $now->copy()->startOfMonth();
+                    $endDate = $now->copy()->endOfMonth();
+                    break;
+                case 'last_month':
+                    $startDate = $now->copy()->subMonth()->startOfMonth();
+                    $endDate = $now->copy()->subMonth()->endOfMonth();
+                    break;
+                case 'this_year':
+                    $startDate = $now->copy()->startOfYear();
+                    $endDate = $now->copy()->endOfYear();
+                    break;
+                case 'all_time':
+                default:
+                    $timeframe = 'all_time';
+                    $startDate = null;
+                    $endDate = null;
+                    break;
+            }
         }
 
         // Base Orders Query within Timeframe
@@ -100,9 +119,9 @@ class ReportController extends Controller
                 ->toArray();
 
             $period = new \DatePeriod(
-                $startDate->copy(),
+                $startDate->copy()->startOfDay(),
                 new \DateInterval('P1D'),
-                $endDate->copy()->addDay()
+                $endDate->copy()->startOfDay()->addDay()
             );
 
             foreach ($period as $dt) {
@@ -228,6 +247,7 @@ class ReportController extends Controller
 
         return view('reports.index', compact(
             'timeframe',
+            'selectedDate',
             'totalOrdersCount',
             'totalRevenue',
             'totalCostOfGoods',

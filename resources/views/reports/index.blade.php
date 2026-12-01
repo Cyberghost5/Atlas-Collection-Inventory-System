@@ -8,24 +8,52 @@
 <div class="space-y-6" x-data>
 
     <!-- Top Header & Date Timeframe Filter -->
-    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div>
             <h3 class="text-base font-bold text-slate-900 dark:text-white font-display">Performance Report Period</h3>
-            <p class="text-xs text-slate-400">Select a timeframe to filter all metrics, charts, and financial data</p>
+            <p class="text-xs text-slate-400">
+                @if($selectedDate)
+                    Showing report for <span class="font-bold text-amber-600 dark:text-amber-400">{{ \Illuminate\Support\Carbon::parse($selectedDate)->format('M d, Y') }}</span>
+                @else
+                    Select a timeframe or enter a specific date to filter all metrics, charts, and financial data
+                @endif
+            </p>
         </div>
 
-        <form method="GET" action="{{ route('reports.index') }}" class="flex items-center space-x-3 w-full sm:w-auto">
-            <label class="text-xs font-bold text-slate-600 dark:text-slate-400 whitespace-nowrap">Timeframe:</label>
-            <select name="timeframe" onchange="this.form.submit()" class="w-full sm:w-56 px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-500 transition-all">
-                <option value="all_time" {{ $timeframe === 'all_time' ? 'selected' : '' }}>All Time (Full History)</option>
-                <option value="today" {{ $timeframe === 'today' ? 'selected' : '' }}>Today</option>
-                <option value="yesterday" {{ $timeframe === 'yesterday' ? 'selected' : '' }}>Yesterday</option>
-                <option value="last_7_days" {{ $timeframe === 'last_7_days' ? 'selected' : '' }}>Last 7 Days</option>
-                <option value="last_30_days" {{ $timeframe === 'last_30_days' ? 'selected' : '' }}>Last 30 Days</option>
-                <option value="this_month" {{ $timeframe === 'this_month' ? 'selected' : '' }}>This Month</option>
-                <option value="last_month" {{ $timeframe === 'last_month' ? 'selected' : '' }}>Last Month</option>
-                <option value="this_year" {{ $timeframe === 'this_year' ? 'selected' : '' }}>This Year</option>
-            </select>
+        <form method="GET" action="{{ route('reports.index') }}" class="flex flex-col gap-2.5 w-full sm:w-auto">
+            <div class="flex items-center justify-between sm:justify-end gap-3">
+                <label for="timeframeSelect" class="text-xs font-bold text-slate-600 dark:text-slate-400 whitespace-nowrap">Timeframe:</label>
+                <select id="timeframeSelect" name="timeframe" onchange="document.getElementById('reportDateInput').value = ''; this.form.submit()" class="w-full sm:w-72 px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-500 transition-all">
+                    @if($selectedDate)
+                        <option value="custom_date" selected disabled hidden>Specific Date ({{ \Illuminate\Support\Carbon::parse($selectedDate)->format('M d, Y') }})</option>
+                    @endif
+                    <option value="all_time" {{ $timeframe === 'all_time' ? 'selected' : '' }}>All Time (Full History)</option>
+                    <option value="today" {{ $timeframe === 'today' ? 'selected' : '' }}>Today</option>
+                    <option value="yesterday" {{ $timeframe === 'yesterday' ? 'selected' : '' }}>Yesterday</option>
+                    <option value="last_7_days" {{ $timeframe === 'last_7_days' ? 'selected' : '' }}>Last 7 Days</option>
+                    <option value="last_30_days" {{ $timeframe === 'last_30_days' ? 'selected' : '' }}>Last 30 Days</option>
+                    <option value="this_month" {{ $timeframe === 'this_month' ? 'selected' : '' }}>This Month</option>
+                    <option value="last_month" {{ $timeframe === 'last_month' ? 'selected' : '' }}>Last Month</option>
+                    <option value="this_year" {{ $timeframe === 'this_year' ? 'selected' : '' }}>This Year</option>
+                </select>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-3">
+                <label for="reportDateInput" class="text-xs font-bold text-slate-600 dark:text-slate-400 whitespace-nowrap">Date:</label>
+                <div class="flex items-center gap-2 w-full sm:w-72">
+                    <input id="reportDateInput" type="date" name="date" value="{{ $selectedDate ?? '' }}"
+                           onchange="if (this.value) { this.form.submit(); }"
+                           class="w-full min-w-0 px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-500 transition-all">
+                    <button type="submit" class="px-3 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl transition-all whitespace-nowrap flex-shrink-0">
+                        View
+                    </button>
+                    @if($selectedDate)
+                        <a href="{{ route('reports.index') }}" title="Clear date filter" class="px-2.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold text-xs rounded-xl transition-all whitespace-nowrap flex-shrink-0">
+                            Clear
+                        </a>
+                    @endif
+                </div>
+            </div>
         </form>
     </div>
 

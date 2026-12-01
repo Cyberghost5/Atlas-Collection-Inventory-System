@@ -17,7 +17,7 @@ class StockMovementController extends Controller
         $this->notificationService = $notificationService;
     }
 
-    public function index()
+    public function index(Request $request)
     {
         if (!auth()->user()->isAdmin()) {
             return redirect()->route('dashboard')->with('error', 'Only Admins have permission to access the Stock Audit Log.');
